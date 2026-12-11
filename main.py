@@ -8,8 +8,27 @@ from urllib.parse import quote_plus
 import httpx
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from pathlib import Path
 
-app = FastAPI(title="Local News RSS Backend", version="1.0.0")
+app = FastAPI(title="DailyGyaan News Dashboard", version="1.0.0")
+
+BASE_DIR = Path(__file__).resolve().parent
+
+
+@app.get("/", include_in_schema=False)
+async def dashboard():
+    return FileResponse(BASE_DIR / "index_fixed.html", media_type="text/html")
+
+
+@app.get("/index_fixed.html", include_in_schema=False)
+async def dashboard_file():
+    return FileResponse(BASE_DIR / "index_fixed.html", media_type="text/html")
+
+
+@app.get("/sources.js", include_in_schema=False)
+async def source_config():
+    return FileResponse(BASE_DIR / "sources.js", media_type="application/javascript")
 
 # Local development only. Restrict this further if you deploy the backend.
 app.add_middleware(
