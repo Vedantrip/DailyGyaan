@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security & Strategic Affairs — Daily Media Brief</title>
+  <script src="sources.js"></script>
+  <style>
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-paper: #ffffff;
+      --text-main: #111111;
+      --text-muted: #4b5563;
+      --link-blue: #1155cc;
+      --border-light: #e5e7eb;
+      --accent: #1e293b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Times New Roman", Times, Georgia, serif;
+      line-height: 1.55;
+    }
+
+    /* Control Bar (UI Font for Clean Controls, Hidden on Print) */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 12px 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .toolbar-row {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    .status-dot.loading, .status-dot.warning { background: #f59e0b; }
+    .status-dot.error { background: #ef4444; }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    select, input[type="text"], button {
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: 1px solid #334155;
+    }
+
+    select, input[type="text"] {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    input[type="text"]::placeholder {
+      color: #94a3b8;
+    }
+
+    button {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s;
+    }
+
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #475569; }
+    button.emerald { background: #059669; }
+    button.emerald:hover { background: #047857; }
+
+    /* Sector Tabs */
+    .tabs-bar {
+      max-width: 960px;
+      margin: 10px auto 0;
+      padding-top: 8px;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tab-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+
+    .tab-btn.active {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #f8fafc;
+    }
+
+    .status-text {
+      font-size: 11.5px;
+      color: #94a3b8;
+    }
+
+    /* Document Sheet Container (Matches Reference Image Typography) */
+    .document-sheet {
+      max-width: 860px;
+      margin: 28px auto 60px;
+      background: var(--bg-paper);
+      padding: 48px 56px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border-light);
+    }
+
+    .brief-item {
+      margin-bottom: 34px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .brief-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    /* Row 1: Source Name Left | Ordinal Date Right */
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #000000;
+      margin-bottom: 14px;
+    }
+
+    /* Row 2: Centered Quoted Headline + Direct Hyperlink */
+    .item-headline-block {
+      text-align: center;
+      font-size: 16.5px;
+      margin: 12px 0 16px;
+      padding: 0 12px;
+    }
+
+    .headline-quote {
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .source-direct-link {
+      font-weight: 400;
+      color: var(--link-blue);
+      text-decoration: underline;
+      margin-left: 6px;
+      word-break: keep-all;
+    }
+
+    .source-direct-link:hover {
+      color: #0b3d91;
+    }
+
+    /* Row 3: Key Takeaways:- + Bullets */
+    .takeaways-label {
+      font-size: 16px;
+      font-weight: 400;
+      margin: 0 0 10px 0;
+      color: #000000;
+    }
+
+    .takeaways-list {
+      margin: 0;
+      padding-left: 34px;
+      font-size: 16px;
+      color: #000000;
+    }
+
+    .takeaways-list li {
+      margin-bottom: 6px;
+      text-align: left;
+    }
+
+    /* Subtle Action Strip per Item (Hidden on Print) */
+    .item-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .mini-btn {
+      background: #f8fafc;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 3px;
+    }
+
+    .mini-btn:hover { background: #e2e8f0; }
+
+    /* Modal for Managing Sources */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: #ffffff;
+      color: #0f172a;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+
+    .source-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 8px;
+      margin: 14px 0;
+    }
+
+    .source-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .loading-state {
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .loading-spinner {
+      width: 32px;
+      height: 32px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    .loading-title {
+      color: #1f2937;
+      font-weight: 700;
+    }
+
+    .loading-message {
+      max-width: 560px;
+      font-size: 13px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loading-spinner { animation-duration: 2s; }
+    }
+
+    @media (max-width: 640px) {
+      .document-sheet { padding: 24px 20px; margin: 12px; }
+      .item-header { flex-direction: column; gap: 2px; }
+    }
+
+    @media print {
+      body { background: #ffffff; }
+      .toolbar, .item-actions { display: none !important; }
+      .document-sheet {
+        box-shadow: none;
+        border: none;
+        margin: 0;
+        padding: 12px 20px;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Controls -->
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="brand-title">
+        <span class="status-dot" id="statusDot"></span>
+        <span>Security & Strategic Affairs — Media Brief</span>
+      </div>
+
+      <div class="controls-group">
+        <select id="outletFilter" title="Filter by specific publication">
+          <option value="ALL">All Trusted Publications</option>
+        </select>
+
+        <input type="text" id="searchInput" placeholder="Search keyword (e.g. LAC, Tawang)..." />
+
+        <button onclick="fetchAllFeeds(true)">Refresh Live</button>
+        <button class="secondary" onclick="toggleSourcesModal(true)">Sources (<span id="activeSourceCount">0</span>)</button>
+        <button class="emerald" onclick="exportWordDoc()">Export .DOC</button>
+        <button class="secondary" onclick="window.print()">Print / PDF</button>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <div class="tab-buttons" id="sectorTabs"></div>
+      <div class="status-text" id="feedStatus">Initializing trusted sources...</div>
+    </div>
+  </div>
+
+  <!-- Briefing Sheet -->
+  <main class="document-sheet" id="briefContainer">
+    <div class="empty-state">Fetching live headlines from trusted publications...</div>
+  </main>
+
+  <!-- Manage Sources Modal -->
+  <div class="modal-backdrop" id="sourcesModal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:17px;">Trusted Publications Whitelist</h3>
+        <button class="secondary" onclick="toggleSourcesModal(false)">Close</button>
+      </div>
+      <p style="font-size:12.5px; color:#475569; margin:6px 0 12px;">
+        Loaded from <code>sources.js</code>. Toggle publications or add a new outlet domain below.
+      </p>
+
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="newSourceName" placeholder="Publication Name (e.g. Sikkim Times)" style="background:#fff; color:#0f172a; border-color:#cbd5e1; flex:1;" />
+        <input type="text" id="newSourceDomain" placeholder="Domain (e.g. sikkimtimes.com)" style="background:#fff; color:#0f172a; border-color:#cbd5e1; flex:1;" />
+        <button onclick="addCustomSource()">Add Source</button>
+      </div>
+
+      <div class="source-grid" id="sourceChecklist"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button onclick="applySourceChanges()">Save & Reload Feed</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Fallback if sources.js is missing
+    const DEFAULT_SOURCES = window.TRUSTED_SOURCES || [
+      { name: "The Times of India", domain: "timesofindia.indiatimes.com", tier: "National Press", active: true },
+      { name: "Hindustan Times", domain: "hindustantimes.com", tier: "National Press", active: true },
+      { name: "The Indian Express", domain: "indianexpress.com", tier: "National Press", active: true },
+      { name: "The Economic Times", domain: "economictimes.indiatimes.com", tier: "National Press", active: true },
+      { name: "The Hindu", domain: "thehindu.com", tier: "National Press", active: true },
+      { name: "Sikkim Express", domain: "sikkimexpress.com", tier: "Regional / Himalayan", active: true },
+      { name: "Northeast Today", domain: "northeasttoday.in", tier: "Regional / Himalayan", active: true },
+      { name: "The Arunachal Times", domain: "arunachaltimes.in", tier: "Regional / Himalayan", active: true },
+      { name: "Daily Excelsior", domain: "dailyexcelsior.com", tier: "Regional / Himalayan", active: true },
+      { name: "Phayul", domain: "phayul.com", tier: "Tibet Specialist", active: true },
+      { name: "Observer Research Foundation (ORF)", domain: "orfonline.org", tier: "Think Tank", active: true },
+      { name: "Manohar Parrikar IDSA", domain: "idsa.in", tier: "Think Tank", active: true },
+      { name: "Press Information Bureau (PIB)", domain: "pib.gov.in", tier: "Official Govt", active: true }
+    ];
+
+    const SECTORS = window.SECTOR_CONFIG || {
+      ALL: { label: "All Sectors", keywords: '(Ladakh OR "Arunachal Pradesh" OR Sikkim OR Tibet OR LAC OR "border security")' },
+      STRATEGIC: { label: "Security & Strategic Affairs", keywords: '("national security" OR "strategic affairs" OR LAC OR "Indian Army" OR "defence")' },
+      LADAKH: { label: "Ladakh", keywords: '(Ladakh OR Leh OR Galwan OR Demchok OR Depsang OR Pangong)' },
+      ARUNACHAL: { label: "Arunachal Pradesh", keywords: '("Arunachal Pradesh" OR Tawang OR Itanagar OR Dibang OR Kibithu)' },
+      SIKKIM: { label: "Sikkim", keywords: '(Sikkim OR Gangtok OR Nathula OR Doklam OR "Chumbi Valley")' },
+      TIBET: { label: "Tibet", keywords: '(Tibet OR Tibetan OR "Dalai Lama" OR Lhasa OR Dharamshala)' }
+    };
+
+    function loadTrustedSources() {
+      try {
+        const savedValue = localStorage.getItem("ssa_trusted_sources_v1");
+        if (!savedValue) return DEFAULT_SOURCES;
+
+        const savedSources = JSON.parse(savedValue);
+        if (!Array.isArray(savedSources)) {
+          throw new Error("Saved trusted sources must be an array");
+        }
+
+        const validSavedSources = savedSources.filter(source =>
+          source &&
+          typeof source.name === "string" &&
+          typeof source.domain === "string" &&
+          source.domain.trim()
+        );
+        const savedByDomain = new Map(
+          validSavedSources.map(source => [source.domain.toLowerCase(), source])
+        );
+        const defaultDomains = new Set(
+          DEFAULT_SOURCES.map(source => source.domain.toLowerCase())
+        );
+        const configuredSources = DEFAULT_SOURCES.map(source => {
+          const savedSource = savedByDomain.get(source.domain.toLowerCase());
+          return savedSource && typeof savedSource.active === "boolean"
+            ? { ...source, active: savedSource.active }
+            : source;
+        });
+        const customSources = validSavedSources
+          .filter(source => !defaultDomains.has(source.domain.toLowerCase()))
+          .map(source => ({
+            ...source,
+            active: typeof source.active === "boolean" ? source.active : true
+          }));
+
+        return [...customSources, ...configuredSources];
+      } catch (error) {
+        console.error("Could not load saved trusted sources; using sources.js defaults.", error);
+        return DEFAULT_SOURCES;
+      }
+    }
+
+    let sourcesList = loadTrustedSources();
+    let currentSector = "ALL";
+    let allArticles = [];
+    let activeFeedRequest = 0;
+    const FEED_REQUEST_TIMEOUT_MS = 40000;
+
+    // Format date as "4th December, 2026"
+    function formatOrdinalDate(dateInput) {
+      const d = new Date(dateInput);
+      if (isNaN(d.getTime())) return "Recent Brief";
+      const day = d.getDate();
+      const months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      const mod100 = day % 100;
+      let suffix = "th";
+      if (mod100 < 11 || mod100 > 13) {
+        if (day % 10 === 1) suffix = "st";
+        else if (day % 10 === 2) suffix = "nd";
+        else if (day % 10 === 3) suffix = "rd";
+      }
+      return `${day}${suffix} ${months[d.getMonth()]}, ${d.getFullYear()}`;
+    }
+
+    // Match article source name & domain against trusted list
+    function resolveTrustedSource(rawSourceName, linkUrl, titleText) {
+      const hay = `${rawSourceName} ${linkUrl} ${titleText}`.toLowerCase();
+      for (const src of sourcesList) {
+        if (!src.active) continue;
+        const cleanDomain = src.domain.replace(/^www\./, "").toLowerCase();
+        const shortName = src.name.toLowerCase().replace(/^the\s+/, "");
+        if (hay.includes(cleanDomain) || hay.includes(shortName)) {
+          return src;
+        }
+      }
+      return null;
+    }
+
+    // Extract direct publisher URL if embedded in description anchor
+    function extractDirectLink(itemLink, descriptionHtml) {
+      if (descriptionHtml) {
+        const div = document.createElement("div");
+        div.innerHTML = descriptionHtml;
+        const anchors = div.querySelectorAll("a");
+        for (const a of anchors) {
+          const href = a.getAttribute("href") || "";
+          if (href.startsWith("http") && !href.includes("news.google.com")) {
+            return href;
+          }
+        }
+      }
+
+      try {
+        const linkedArticle = new URL(itemLink).searchParams.get("url");
+        if (linkedArticle && /^https?:\/\//i.test(linkedArticle)) return linkedArticle;
+      } catch (error) {
+        console.warn("Could not parse article link from the feed item.", error);
+      }
+
+      return itemLink;
+    }
+
+    // Build 3 crisp Key Takeaways bullets from headline + RSS snippet
+    function buildKeyTakeaways(cleanTitle, rawDesc, sourceName, sectorLabel) {
+      const div = document.createElement("div");
+      div.innerHTML = rawDesc || "";
+      const plainText = (div.textContent || div.innerText || "")
+        .replace(/\s+/g, " ")
+        .replace(new RegExp(sourceName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi"), "")
+        .trim();
+
+      const sentences = plainText
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(s => s.length > 35 && s.toLowerCase() !== cleanTitle.toLowerCase());
+
+      const bullets = [];
+
+      // Bullet 1: Core development from lead snippet or refined headline
+      if (sentences[0]) {
+        bullets.push(sentences[0].endsWith(".") ? sentences[0] : sentences[0] + ".");
+      } else {
+        bullets.push(`${sourceName} reported on developments regarding ${cleanTitle}.`);
+      }
+
+      // Bullet 2: Secondary context from snippet or regional/strategic framing
+      if (sentences[1]) {
+        bullets.push(sentences[1].endsWith(".") ? sentences[1] : sentences[1] + ".");
+      } else {
+        bullets.push(`The development carries direct relevance for India's ${sectorLabel} monitoring and frontier security posture.`);
+      }
+
+      // Bullet 3: Operational / policy context
+      if (sentences[2]) {
+        bullets.push(sentences[2].endsWith(".") ? sentences[2] : sentences[2] + ".");
+      } else {
+        bullets.push(`Further updates and official statements are being tracked across verified ${sourceName} dispatches.`);
+      }
+
+      return bullets.slice(0, 3);
+    }
+
+    // Chunk active sources into small batches to keep RSS queries manageable
+    function chunkArray(arr, size) {
+      const chunks = [];
+      for (let i = 0; i < arr.length; i += size) {
+        chunks.push(arr.slice(i, i + size));
+      }
+      return chunks;
+    }
+
+    async function fetchWithTimeout(url) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), FEED_REQUEST_TIMEOUT_MS);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } catch (error) {
+        if (controller.signal.aborted) {
+          throw new Error(`Request timed out after ${FEED_REQUEST_TIMEOUT_MS / 1000} seconds`);
+        }
+        throw error;
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+    }
+
+    // Fetch RSS through the local FastAPI backend.
+    // The backend makes the external request, avoiding browser CORS proxies.
+    async function fetchRssBatch(rssUrl) {
+      const parsedUrl = new URL(rssUrl);
+      const query = parsedUrl.searchParams.get("q") || "";
+      const endpoint = `http://127.0.0.1:8000/api/rss?query=${encodeURIComponent(query)}`;
+
+      const res = await fetchWithTimeout(endpoint);
+      if (!res.ok) {
+        let detail = `Backend returned HTTP ${res.status}`;
+        try {
+          const errorBody = await res.json();
+          if (errorBody.detail) detail = errorBody.detail;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+
+      const items = await res.json();
+      if (!Array.isArray(items)) {
+        throw new Error("Backend response was not a list of news items");
+      }
+      return items;
+    }
+
+    function parseXmlItems(xmlText) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, "text/xml");
+      if (doc.querySelector("parsererror") || !doc.querySelector("rss, feed")) {
+        throw new Error("Proxy response was not a valid RSS feed");
+      }
+      const items = Array.from(doc.querySelectorAll("item"));
+      return items.map(item => {
+        const title = item.querySelector("title")?.textContent || "";
+        const link = item.querySelector("link")?.textContent || "";
+        const pubDate = item.querySelector("pubDate")?.textContent || "";
+        const description = item.querySelector("description")?.textContent || "";
+        const sourceEl = item.querySelector("source");
+        const sourceTag = sourceEl ? sourceEl.textContent : "";
+        const sourceUrl = sourceEl ? (sourceEl.getAttribute("url") || "") : "";
+        return { title, link, pubDate, description, sourceTag, sourceUrl };
+      });
+    }
+
+    async function fetchAllFeeds(force = false) {
+      const requestId = ++activeFeedRequest;
+      const statusEl = document.getElementById("feedStatus");
+      const statusDot = document.getElementById("statusDot");
+      const container = document.getElementById("briefContainer");
+      const activeSources = sourcesList.filter(s => s.active);
+
+      if (activeSources.length === 0) {
+        statusDot.classList.remove("loading");
+        statusDot.classList.add("warning");
+        statusEl.textContent = "No active trusted sources.";
+        container.innerHTML = `<div class="empty-state">No active sources selected. Click <b>Sources</b> in the top bar to enable publications.</div>`;
+        return;
+      }
+
+      statusDot.classList.remove("error", "warning");
+      statusDot.classList.add("loading");
+      statusEl.textContent = `Querying ${activeSources.length} trusted outlets across ${SECTORS[currentSector].label}...`;
+      container.innerHTML = `
+        <div class="empty-state loading-state" role="status" aria-live="polite">
+          <span class="loading-spinner" aria-hidden="true"></span>
+          <strong class="loading-title">Checking trusted news feeds</strong>
+          <span class="loading-message">Connecting to ${activeSources.length} outlets. Fetching through your local news backend.</span>
+        </div>`;
+
+      // Batch domains into groups of 5 so Google News never drops non-govt outlets
+      const domainBatches = chunkArray(activeSources, 5);
+      const sectorKeywords = SECTORS[currentSector].keywords;
+      const sectorSearchTerms = (sectorKeywords.match(/"[^"]+"|[\w-]+/g) || [])
+        .map(term => term.replace(/^"|"$/g, "").toLowerCase())
+        .filter(term => term !== "or");
+      let completedBatches = 0;
+
+      const batchPromises = domainBatches.map(batch => {
+        const siteClause = "(" + batch.map(s => `site:${s.domain}`).join(" OR ") + ")";
+        const query = `${sectorKeywords} ${siteClause}`;
+        const rssUrl = `https://www.bing.com/news/search?q=${encodeURIComponent(query)}&format=rss`;
+        return fetchRssBatch(rssUrl).finally(() => {
+          completedBatches++;
+          if (requestId !== activeFeedRequest) return;
+          const progress = `${completedBatches} of ${domainBatches.length} source batches completed.`;
+          statusEl.textContent = `Checking trusted news feeds — ${progress}`;
+          const loadingMessage = container.querySelector(".loading-message");
+          if (loadingMessage) loadingMessage.textContent = progress;
+        });
+      });
+
+      const batchResults = await Promise.allSettled(batchPromises);
+      if (requestId !== activeFeedRequest) return;
+      const failedBatches = batchResults.filter(result => result.status === "rejected");
+      const rawItems = batchResults.flatMap(result =>
+        result.status === "fulfilled" ? result.value : []
+      );
+
+      if (failedBatches.length === batchResults.length) {
+        const firstFailure = failedBatches[0].reason;
+        const message = firstFailure instanceof Error ? firstFailure.message : String(firstFailure);
+        statusDot.classList.remove("loading", "warning");
+        statusDot.classList.add("error");
+        statusEl.textContent = `Unable to fetch news feeds: ${message}`;
+        container.innerHTML = `<div class="empty-state"></div>`;
+        container.querySelector(".empty-state").textContent = `Could not fetch headlines. ${message}`;
+        return;
+      }
+
+      const seenTitles = new Set();
+      const parsedArticles = [];
+
+      for (const item of rawItems) {
+        const cleanHeadline = item.title.trim();
+        const searchableText = cleanHeadline.toLowerCase();
+        if (!sectorSearchTerms.some(term => searchableText.includes(term))) continue;
+
+        const articleDate = new Date(item.pubDate);
+        if (
+          Number.isFinite(articleDate.getTime()) &&
+          articleDate.getTime() < Date.now() - 14 * 24 * 60 * 60 * 1000
+        ) continue;
+
+        const normKey = cleanHeadline.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 65);
+        if (!normKey || seenTitles.has(normKey)) continue;
+
+        const matchedSource = resolveTrustedSource(
+          item.sourceTag || "",
+          `${item.link} ${item.sourceUrl || ""}`,
+          item.title
+        );
+
+        if (!matchedSource) continue;
+
+        seenTitles.add(normKey);
+        const directUrl = extractDirectLink(item.link, item.description);
+        const takeaways = buildKeyTakeaways(
+          cleanHeadline,
+          item.description,
+          matchedSource.name,
+          SECTORS[currentSector].label
+        );
+
+        parsedArticles.push({
+          sourceName: matchedSource.name,
+          sourceTier: matchedSource.tier,
+          dateObj: articleDate,
+          formattedDate: formatOrdinalDate(item.pubDate),
+          headline: cleanHeadline,
+          url: directUrl,
+          takeaways
+        });
+      }
+
+      // Sort newest first
+      parsedArticles.sort((a, b) => (b.dateObj - a.dateObj));
+      allArticles = parsedArticles;
+
+      updateOutletDropdown();
+      renderBriefings();
+
+      const uniquePubs = new Set(allArticles.map(a => a.sourceName)).size;
+      const fetchWarning = failedBatches.length
+        ? `; ${failedBatches.length} of ${batchResults.length} feed batches failed. First error: ${
+            failedBatches[0].reason instanceof Error
+              ? failedBatches[0].reason.message
+              : String(failedBatches[0].reason)
+          }`
+        : "";
+      statusDot.classList.remove("loading", "error", "warning");
+      if (failedBatches.length > 0) statusDot.classList.add("warning");
+      statusEl.textContent = allArticles.length > 0
+        ? `Showing ${allArticles.length} verified briefs across ${uniquePubs} trusted outlets${fetchWarning}`
+        : `0 live items returned — try clicking Refresh Live or switching sector${fetchWarning}`;
+    }
+
+    function updateOutletDropdown() {
+      const select = document.getElementById("outletFilter");
+      const currentVal = select.value;
+      const counts = {};
+      allArticles.forEach(a => {
+        counts[a.sourceName] = (counts[a.sourceName] || 0) + 1;
+      });
+
+      select.innerHTML = `<option value="ALL">All Trusted Publications (${allArticles.length})</option>`;
+      Object.keys(counts).sort().forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = `${name} (${counts[name]})`;
+        select.appendChild(opt);
+      });
+
+      if ([...select.options].some(o => o.value === currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderBriefings() {
+      const container = document.getElementById("briefContainer");
+      const selectedOutlet = document.getElementById("outletFilter").value;
+      const searchQuery = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = allArticles.filter(art => {
+        if (selectedOutlet !== "ALL" && art.sourceName !== selectedOutlet) return false;
+        if (searchQuery) {
+          const blob = `${art.sourceName} ${art.headline} ${art.takeaways.join(" ")}`.toLowerCase();
+          if (!blob.includes(searchQuery)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">No briefings match your current publication or keyword filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((art, idx) => `
+        <article class="brief-item">
+          <div class="item-header">
+            <span>${escapeHtml(art.sourceName)}</span>
+            <span>${escapeHtml(art.formattedDate)}</span>
+          </div>
+
+          <div class="item-headline-block">
+            <span class="headline-quote">“${escapeHtml(art.headline)}”</span>
+            <a class="source-direct-link" href="${escapeAttr(art.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(art.sourceName)}</a>
+          </div>
+
+          <p class="takeaways-label">Key Takeaways:-</p>
+          <ul class="takeaways-list">
+            ${art.takeaways.map(point => `<li>${escapeHtml(point)}</li>`).join("")}
+          </ul>
+
+          <div class="item-actions">
+            <button class="mini-btn" onclick="copyFormattedBrief(${idx})">Copy Brief Text</button>
+            <a class="mini-btn" style="text-decoration:none;" href="${escapeAttr(art.url)}" target="_blank" rel="noopener noreferrer">Open Article ↗</a>
+          </div>
+        </article>
+      `).join("");
+
+      window._visibleArticles = filtered;
+    }
+
+    function copyFormattedBrief(idx) {
+      const art = window._visibleArticles[idx];
+      if (!art) return;
+      const text = `${art.sourceName} — ${art.formattedDate}\n“${art.headline}” (${art.url})\n\nKey Takeaways:-\n${art.takeaways.map(t => `• ${t}`).join("\n")}`;
+      navigator.clipboard.writeText(text);
+      alert("Formatted brief copied to clipboard.");
+    }
+
+    // Export entire visible page as a clean Word (.doc) file matching your screenshot
+    // Replace exportWordDoc() in index.html with this:
+    function exportWordDoc() {
+      const sheetHtml = document.getElementById("briefContainer").cloneNode(true);
+      sheetHtml.querySelectorAll(".item-actions").forEach(el => el.remove());
+
+      const htmlDoc =
+        "<html xmlns:o='urn:schemas-microsoft-com:office:office' " +
+        "xmlns:w='urn:schemas-microsoft-com:office:word' " +
+        "xmlns='http://www.w3.org/TR/REC-html40'>" +
+        "<head><meta charset='utf-8'><title>Media Brief</title>" +
+        "<style>" +
+        "body { font-family: 'Times New Roman', Times, serif; font-size: 12pt; line-height: 1.5; }" +
+        ".item-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10pt; }" +
+        ".item-headline-block { text-align: center; margin: 10pt 0; }" +
+        ".headline-quote { font-weight: bold; }" +
+        ".source-direct-link { color: #1155cc; text-decoration: underline; }" +
+        "ul { margin-top: 4pt; } li { margin-bottom: 4pt; }" +
+        "</style><\/head>" +
+        "<body>" + sheetHtml.innerHTML + "<\/body><\/html>";
+
+      const blob = new Blob(["\ufeff", htmlDoc], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Strategic_Affairs_Brief_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Render Sector Tabs
+    function initSectorTabs() {
+      const tabsEl = document.getElementById("sectorTabs");
+      tabsEl.innerHTML = Object.entries(SECTORS).map(([key, cfg]) => `
+        <button class="tab-btn ${key === currentSector ? "active" : ""}" onclick="switchSector('${key}')">
+          ${cfg.label}
+        </button>
+      `).join("");
+    }
+
+    function switchSector(sectorKey) {
+      currentSector = sectorKey;
+      initSectorTabs();
+      fetchAllFeeds();
+    }
+
+    // Sources Modal Management
+    function toggleSourcesModal(open) {
+      const modal = document.getElementById("sourcesModal");
+      if (open) {
+        renderSourceChecklist();
+        modal.classList.add("open");
+      } else {
+        modal.classList.remove("open");
+      }
+    }
+
+    function renderSourceChecklist() {
+      const grid = document.getElementById("sourceChecklist");
+      grid.innerHTML = sourcesList.map((src, i) => `
+        <label class="source-check">
+          <input type="checkbox" ${src.active ? "checked" : ""} onchange="sourcesList[${i}].active = this.checked" />
+          <span><b>${escapeHtml(src.name)}</b> <small style="color:#64748b;">(${escapeHtml(src.domain)})</small></span>
+        </label>
+      `).join("");
+      document.getElementById("activeSourceCount").textContent = sourcesList.filter(s => s.active).length;
+    }
+
+    function addCustomSource() {
+      const nameInput = document.getElementById("newSourceName");
+      const domainInput = document.getElementById("newSourceDomain");
+      const name = nameInput.value.trim();
+      const domain = domainInput.value.trim().replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
+      if (!name || !domain) return;
+
+      sourcesList.unshift({ name, domain, tier: "Custom Trusted", active: true });
+      nameInput.value = "";
+      domainInput.value = "";
+      renderSourceChecklist();
+    }
+
+    function applySourceChanges() {
+      localStorage.setItem("ssa_trusted_sources_v1", JSON.stringify(sourcesList));
+      document.getElementById("activeSourceCount").textContent = sourcesList.filter(s => s.active).length;
+      toggleSourcesModal(false);
+      fetchAllFeeds(true);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    // Event Listeners & Boot
+    document.getElementById("outletFilter").addEventListener("change", renderBriefings);
+    document.getElementById("searchInput").addEventListener("input", renderBriefings);
+    document.getElementById("activeSourceCount").textContent = sourcesList.filter(s => s.active).length;
+
+    initSectorTabs();
+    fetchAllFeeds();
+  </script>
+</body>
+</html>
