@@ -611,7 +611,9 @@
     async function fetchRssBatch(rssUrl) {
       const parsedUrl = new URL(rssUrl);
       const query = parsedUrl.searchParams.get("q") || "";
-      const endpoint = `http://127.0.0.1:8000/api/rss?query=${encodeURIComponent(query)}`;
+      const isLocalFrontend = ["localhost", "127.0.0.1"].includes(window.location.hostname) && window.location.port === "5500";
+      const apiBase = isLocalFrontend ? "http://127.0.0.1:8000" : "";
+      const endpoint = `${apiBase}/api/rss?query=${encodeURIComponent(query)}`;
 
       const res = await fetchWithTimeout(endpoint);
       if (!res.ok) {
