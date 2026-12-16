@@ -19,6 +19,19 @@ window.TRUSTED_SOURCES = [
   { name: "NDTV", domain: "ndtv.com", tier: "National Press", active: true },
   { name: "ANI News", domain: "aninews.in", tier: "National Press", active: true },
 
+  // --- ADDITIONAL NATIONAL / INVESTIGATIVE COVERAGE ---
+  { name: "India Today", domain: "indiatoday.in", tier: "National Press", active: true },
+  { name: "News18", domain: "news18.com", tier: "National Press", active: true },
+  { name: "The New Indian Express", domain: "newindianexpress.com", tier: "National Press", active: true },
+  { name: "The Wire", domain: "thewire.in", tier: "National Press", active: true },
+  { name: "Scroll.in", domain: "scroll.in", tier: "National Press", active: true },
+  { name: "The Week", domain: "theweek.in", tier: "National Press", active: true },
+
+  // --- ADDITIONAL STRATEGIC RESEARCH ---
+  { name: "United Service Institution of India", domain: "usiofindia.org", tier: "Think Tank", active: true },
+  { name: "Institute of Peace and Conflict Studies", domain: "ipcs.org", tier: "Think Tank", active: true },
+  { name: "Vivekananda International Foundation", domain: "vifindia.org", tier: "Think Tank", active: true },
+
   // --- REGIONAL & HIMALAYAN SPECIALIST OUTLETS ---
   { name: "Sikkim Express", domain: "sikkimexpress.com", tier: "Regional / Himalayan", active: true },
   { name: "Sikkim Chronicle", domain: "thesikkimchronicle.com", tier: "Regional / Himalayan", active: true },
