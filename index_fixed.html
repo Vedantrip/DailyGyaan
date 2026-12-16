@@ -655,25 +655,25 @@ button.emerald:hover { background:#fff; }
       const candidates = [rawSourceName, linkUrl, titleText, descriptionText].filter(Boolean).join(" ").toLowerCase();
       const urls = [];
       for (const raw of [linkUrl, descriptionText, rawSourceName]) {
-        const matches = String(raw || "").match(/https?:\\/\\/[^\\s"'<>]+/gi) || [];
+        const matches = String(raw || "").match(/https?:\/\/[^\s"'<>]+/gi) || [];
         urls.push(...matches);
       }
       for (const rawUrl of urls) {
         try {
           const parsed = new URL(rawUrl.replace(/&amp;/g, "&"));
           const nested = parsed.searchParams.get("url") || parsed.searchParams.get("u");
-          if (nested) urls.push(decodeURIComponent(nested));
+          if (nested) urls.push(nested);
         } catch (_) {}
       }
       const hostText = urls.map(rawUrl => {
-        try { return new URL(rawUrl).hostname.replace(/^www\\./, "").toLowerCase(); }
+        try { return new URL(rawUrl).hostname.replace(/^www\./, "").toLowerCase(); }
         catch (_) { return ""; }
       }).join(" ");
       const hay = candidates + " " + hostText;
       for (const src of sourcesList) {
         if (!src.active) continue;
-        const cleanDomain = src.domain.replace(/^www\\./, "").toLowerCase();
-        const shortName = src.name.toLowerCase().replace(/^the\\s+/, "");
+        const cleanDomain = src.domain.replace(/^www\./, "").toLowerCase();
+        const shortName = src.name.toLowerCase().replace(/^the\s+/, "");
         if (hay.includes(cleanDomain) || candidates.includes(shortName)) return src;
       }
       return null;
