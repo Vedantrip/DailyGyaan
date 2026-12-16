@@ -56,14 +56,21 @@ def text_of(element: ET.Element | None) -> str:
 
 
 def parse_rss(xml_text: str) -> list[dict[str, str]]:
+    """Parse RSS while tolerating namespaced source elements used by news aggregators."""
     try:
         root = ET.fromstring(xml_text)
     except ET.ParseError as exc:
         raise HTTPException(status_code=502, detail=f"News provider returned invalid XML: {exc}")
 
+    if not list(root.findall(".//item")):
+        raise HTTPException(status_code=502, detail="News provider returned no RSS items (possibly a block page or an empty feed).")
+
     items: list[dict[str, str]] = []
     for item in root.findall(".//item"):
-        source_el = item.find("source")
+        source_el = next(
+            (child for child in item if child.tag.rsplit("}", 1)[-1].lower() == "source"),
+            None,
+        )
         items.append(
             {
                 "title": text_of(item.find("title")),
@@ -84,42 +91,30 @@ async def health() -> dict[str, str]:
 
 @app.get("/api/rss")
 async def get_rss(query: str = Query(..., min_length=2, max_length=1000)) -> list[dict[str, str]]:
-    params = {"q": query, "format": "rss"}
-    timeout = httpx.Timeout(18.0, connect=8.0)
+    """Fetch Bing RSS first, then Google News RSS if Bing is unavailable or empty."""
+    timeout = httpx.Timeout(22.0, connect=8.0)
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/rss+xml, application/xml, text/xml;q=0.9, */*;q=0.8"}
+    google_url = "https://news.google.com/rss/search"
+    providers = [
+        (BING_RSS_URL, {"q": query, "format": "rss"}),
+        (google_url, {"q": query, "hl": "en-IN", "gl": "IN", "ceid": "IN:en"}),
+    ]
+    errors: list[str] = []
 
-    # Retry transient provider/network failures a small number of times.
-    last_error: Exception | None = None
-    for attempt in range(2):
-        try:
-            async with httpx.AsyncClient(
-                timeout=timeout,
-                follow_redirects=True,
-                headers={"User-Agent": USER_AGENT},
-            ) as client:
-                response = await client.get(BING_RSS_URL, params=params)
+    async with httpx.AsyncClient(timeout=timeout, follow_redirects=True, headers=headers) as client:
+        for provider_url, params in providers:
+            try:
+                response = await client.get(provider_url, params=params)
                 response.raise_for_status()
-
-                content_type = response.headers.get("content-type", "").lower()
-                body = response.text
-                if not body.strip():
-                    raise HTTPException(status_code=502, detail="News provider returned an empty response.")
-                if "html" in content_type and "<rss" not in body.lower():
-                    raise HTTPException(
-                        status_code=502,
-                        detail="News provider returned a web page instead of RSS. Try again later.",
-                    )
-                return parse_rss(body)
-
-        except HTTPException:
-            raise
-        except (httpx.TimeoutException, httpx.HTTPError) as exc:
-            last_error = exc
-            if attempt == 0:
-                await asyncio.sleep(1.5)
+                items = parse_rss(response.text)
+                if items:
+                    return items
+            except (httpx.HTTPError, HTTPException) as exc:
+                errors.append(f"{provider_url.split('/')[2]}: {getattr(exc, 'detail', str(exc))}")
 
     raise HTTPException(
         status_code=502,
-        detail=f"Could not retrieve Bing News RSS after retry: {last_error}",
+        detail="All news feeds failed. " + " | ".join(errors),
     )
 
 
