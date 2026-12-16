@@ -348,6 +348,156 @@
         max-width: 100%;
       }
     }
+  
+/* DailyGyaan editorial redesign */
+:root {
+  --bg-page:#f4f2ed; --bg-paper:#fffefa; --text-main:#18231f; --text-muted:#68736d;
+  --link-blue:#176b55; --border-light:#e7e5dc; --accent:#173d32;
+  --ink:#17231e; --forest:#173d32; --forest-2:#245747; --lime:#d7eea6;
+  --paper:#fffefa; --muted:#78827c; --line:#e6e7df; --soft:#f0f2eb;
+}
+html { scroll-behavior:smooth; }
+body {
+  background:var(--bg-page); color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  line-height:1.6; letter-spacing:-.01em;
+}
+.toolbar {
+  position:sticky; top:0; z-index:50; padding:17px 28px 14px;
+  color:#f7f7ef; background:rgba(20,48,39,.97); backdrop-filter:blur(18px);
+  box-shadow:0 8px 30px rgba(18,37,29,.13); border-bottom:1px solid rgba(255,255,255,.12);
+}
+.toolbar-row,.tabs-bar { max-width:1240px; }
+.toolbar-row { gap:18px; }
+.brand-title { font-size:17px; font-weight:800; letter-spacing:-.045em; gap:11px; }
+.brand-title:after {
+  content:"INDEPENDENT INTELLIGENCE BRIEF"; display:block; margin-left:3px;
+  color:#b5c8bb; font-size:9px; letter-spacing:.16em; font-weight:700;
+}
+.status-dot { width:9px;height:9px;background:var(--lime);box-shadow:0 0 0 4px rgba(215,238,166,.13); }
+.controls-group { gap:8px; }
+select,input[type="text"],button {
+  font-family:inherit; font-size:12px; padding:10px 13px; border-radius:9px;
+  border:1px solid rgba(255,255,255,.17); transition:all .2s ease;
+}
+select,input[type="text"] { background:#23483c;color:#fff; }
+input[type="text"]::placeholder { color:#b7c7be; }
+button { background:var(--lime);color:#20392e;font-weight:750; }
+button:hover { background:#e6f6c7;transform:translateY(-1px); }
+button.secondary { background:rgba(255,255,255,.09);color:#f4f7f2;border:1px solid rgba(255,255,255,.2); }
+button.secondary:hover { background:rgba(255,255,255,.17); }
+button.emerald { background:#f1f4eb;color:#1d4838; }
+button.emerald:hover { background:#fff; }
+.tabs-bar { margin:14px auto 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.15);gap:12px; }
+.tab-buttons { gap:7px; }
+.tab-btn { color:#c6d4ca;border:1px solid rgba(255,255,255,.16);padding:7px 13px;border-radius:999px;font-size:11px;font-weight:650; }
+.tab-btn:hover { background:rgba(255,255,255,.1); }
+.tab-btn.active { background:var(--lime);color:#1e3b2e;border-color:var(--lime); }
+.status-text { color:#b8c8bd;font-size:11px; }
+.document-sheet {
+  max-width:1240px; margin:34px auto 76px; padding:0; background:transparent;
+  border:0; box-shadow:none;
+}
+.document-sheet:before {
+  content:"THE DAILY BRIEF  /  SECURITY • STRATEGY • THE REGION";
+  display:block; padding:0 0 16px; color:#69766d; font-size:10px; font-weight:800;
+  letter-spacing:.17em; border-bottom:1px solid #d9ddd3;
+}
+.document-sheet:after {
+  content:"A clearer view of the stories shaping the strategic landscape.";
+  display:block; margin-top:32px; padding-top:18px; border-top:1px solid #d9ddd3;
+  color:#7b857d; font-size:11px; letter-spacing:.02em;
+}
+.brief-item {
+  position:relative; margin:0 0 16px; padding:25px 29px 22px;
+  background:var(--paper); border:1px solid var(--line); border-radius:15px;
+  box-shadow:0 3px 14px rgba(30,48,38,.035); transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.brief-item:hover { transform:translateY(-2px);box-shadow:0 12px 28px rgba(30,48,38,.07);border-color:#cbd7c9; }
+.item-header {
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin:0 0 17px;color:#587267;font-size:10px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.11em;
+}
+.item-header span:first-child { display:inline-flex;align-items:center;gap:8px; }
+.item-header span:first-child:before { content:"";width:7px;height:7px;border-radius:50%;background:#6e9a78; }
+.item-header span:last-child { color:#89928a;font-weight:650;letter-spacing:.04em;text-transform:none; }
+.item-headline-block {
+  text-align:left;font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(20px,2.2vw,27px);line-height:1.28;letter-spacing:-.035em;
+  margin:0 0 23px;padding:0;max-width:940px;
+}
+.headline-quote { color:#1a2b23;font-weight:700; }
+.source-direct-link {
+  display:inline-block;margin:10px 0 0;color:#176b55;font-family:inherit;
+  font-size:11px;font-weight:750;letter-spacing:.02em;text-decoration:none;
+  border-bottom:1px solid #9bb9a7;
+}
+.source-direct-link:hover { color:#0b4735;border-color:#0b4735; }
+.takeaways-label {
+  display:flex;align-items:center;gap:9px;margin:0 0 10px;color:#526b5d;
+  font-size:10px;font-weight:850;letter-spacing:.13em;text-transform:uppercase;
+}
+.takeaways-label:before { content:"";width:19px;height:1px;background:#8eaa92; }
+.takeaways-list { margin:0;padding:0;list-style:none;display:grid;gap:8px;color:#48564e;font-size:13px;line-height:1.65; }
+.takeaways-list li { position:relative;margin:0;padding-left:18px; }
+.takeaways-list li:before { content:"↗";position:absolute;left:0;top:0;color:#4f8b6d;font-size:12px;font-weight:800; }
+.item-actions { justify-content:flex-start;margin-top:18px;padding-top:14px;border-top:1px solid #eff0e9;gap:8px; }
+.mini-btn {
+  display:inline-flex;align-items:center;background:#f1f4ed;color:#42604f;
+  border:1px solid #e1e8dc;font-size:10px;font-weight:750;padding:7px 10px;border-radius:7px;
+}
+.mini-btn:hover { background:#e7efdf;color:#244b37; }
+.empty-state { padding:75px 24px;background:var(--paper);border:1px dashed #cbd5c9;border-radius:15px;color:#718076;font-size:13px; }
+.loading-state { min-height:300px; }
+.loading-spinner { border-color:#e5e9df;border-top-color:#2e7257; }
+.loading-title { color:#20392e; }
+.modal-backdrop { background:rgba(12,30,23,.66);backdrop-filter:blur(5px); }
+.modal-box { border-radius:18px;padding:28px;border:1px solid #e7e9e1; }
+.modal-box h3 { color:#1b3428;letter-spacing:-.03em; }
+.source-grid { gap:9px; }
+.source-check { padding:10px 11px;border:1px solid #e8ebe3;border-radius:9px;background:#fbfcf8; }
+.source-check input { accent-color:#286448; }
+@media (max-width:900px) {
+  .toolbar { padding:14px 18px; }
+  .toolbar-row { align-items:flex-start; }
+  .brand-title:after { display:none; }
+  .controls-group { width:100%; }
+  .controls-group select,.controls-group input { flex:1;min-width:160px; }
+  .tabs-bar { align-items:flex-start; }
+  .document-sheet { margin:24px 18px 54px; }
+}
+@media (max-width:640px) {
+  .toolbar { position:relative;padding:15px 14px 12px; }
+  .toolbar-row { gap:14px; }
+  .brand-title { font-size:15px; }
+  .controls-group { display:grid;grid-template-columns:1fr 1fr; }
+  .controls-group select,.controls-group input { min-width:0;width:100%; }
+  .controls-group input { grid-column:span 2; }
+  .controls-group button { width:100%; }
+  .tabs-bar { display:block; }
+  .tab-buttons { flex-wrap:nowrap;overflow-x:auto;padding:2px 0 8px; }
+  .tab-btn { white-space:nowrap; }
+  .status-text { margin-top:5px; }
+  .document-sheet { margin:18px 12px 42px; }
+  .document-sheet:before { font-size:8px;letter-spacing:.12em; }
+  .brief-item { padding:19px 17px 16px;border-radius:12px;margin-bottom:11px; }
+  .item-header { font-size:9px;align-items:flex-start; }
+  .item-headline-block { font-size:21px; }
+  .takeaways-list { font-size:12px; }
+  .item-actions { flex-wrap:wrap; }
+  .modal-box { padding:19px; }
+  .source-grid { grid-template-columns:1fr; }
+}
+@media print {
+  body { background:#fff;color:#111; }
+  .toolbar,.item-actions { display:none!important; }
+  .document-sheet { max-width:100%;margin:0;padding:0; }
+  .document-sheet:before,.document-sheet:after { color:#444; }
+  .brief-item { break-inside:avoid;box-shadow:none;border:1px solid #ddd;border-radius:0; }
+  .item-headline-block { font-size:17px; }
+}
+
   </style>
 </head>
 <body>
