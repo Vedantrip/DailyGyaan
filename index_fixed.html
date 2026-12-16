@@ -879,21 +879,22 @@ button.emerald:hover { background:#fff; }
 
       const seenTitles = new Set();
       const parsedArticles = [];
+      const rejected = { relevance: 0, old: 0, duplicate: 0, source: 0 };
 
       for (const item of rawItems) {
         const cleanHeadline = item.title.trim();
         const searchableText = cleanHeadline.toLowerCase();
         const searchableCorpus = `${searchableText} ${String(item.description || "").replace(/<[^>]*>/g, " ").toLowerCase()}`;
-        if (!sectorSearchTerms.some(term => searchableCorpus.includes(term))) continue;
+        if (!sectorSearchTerms.some(term => searchableCorpus.includes(term))) { rejected.relevance++; continue; }
 
         const articleDate = new Date(item.pubDate);
         if (
           Number.isFinite(articleDate.getTime()) &&
-          articleDate.getTime() < Date.now() - 14 * 24 * 60 * 60 * 1000
-        ) continue;
+          articleDate.getTime() < Date.now() - 30 * 24 * 60 * 60 * 1000
+        ) { rejected.old++; continue; }
 
         const normKey = cleanHeadline.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 65);
-        if (!normKey || seenTitles.has(normKey)) continue;
+        if (!normKey || seenTitles.has(normKey)) { rejected.duplicate++; continue; }
 
         const matchedSource = resolveTrustedSource(
           item.sourceTag || "",
@@ -902,7 +903,7 @@ button.emerald:hover { background:#fff; }
           item.description || ""
         );
 
-        if (!matchedSource) continue;
+        if (!matchedSource) { rejected.source++; continue; }
 
         seenTitles.add(normKey);
         const directUrl = extractDirectLink(item.link, item.description);
@@ -942,8 +943,10 @@ button.emerald:hover { background:#fff; }
       statusDot.classList.remove("loading", "error", "warning");
       if (failedBatches.length > 0) statusDot.classList.add("warning");
       statusEl.textContent = allArticles.length > 0
-        ? `Showing ${allArticles.length} verified briefs across ${uniquePubs} trusted outlets${fetchWarning}`
-        : `0 live items returned — try clicking Refresh Live or switching sector${fetchWarning}`;
+        ? `Showing ${allArticles.length} briefs from ${uniquePubs} outlets • ${rawItems.length} feed items checked${fetchWarning}`
+        : rawItems.length === 0
+          ? `Feeds responded but returned no articles for this search. Try All Sectors or Refresh Live${fetchWarning}`
+          : `Checked ${rawItems.length} feed items; none passed filters (relevance: ${rejected.relevance}, source match: ${rejected.source}, older than 30 days: ${rejected.old}, duplicates: ${rejected.duplicate})${fetchWarning}`;
     }
 
     function updateOutletDropdown() {
