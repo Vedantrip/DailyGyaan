@@ -651,15 +651,30 @@ button.emerald:hover { background:#fff; }
     }
 
     // Match article source name & domain against trusted list
-    function resolveTrustedSource(rawSourceName, linkUrl, titleText) {
-      const hay = `${rawSourceName} ${linkUrl} ${titleText}`.toLowerCase();
+    function resolveTrustedSource(rawSourceName, linkUrl, titleText, descriptionText = "") {
+      const candidates = [rawSourceName, linkUrl, titleText, descriptionText].filter(Boolean).join(" ").toLowerCase();
+      const urls = [];
+      for (const raw of [linkUrl, descriptionText, rawSourceName]) {
+        const matches = String(raw || "").match(/https?:\\/\\/[^\\s"'<>]+/gi) || [];
+        urls.push(...matches);
+      }
+      for (const rawUrl of urls) {
+        try {
+          const parsed = new URL(rawUrl.replace(/&amp;/g, "&"));
+          const nested = parsed.searchParams.get("url") || parsed.searchParams.get("u");
+          if (nested) urls.push(decodeURIComponent(nested));
+        } catch (_) {}
+      }
+      const hostText = urls.map(rawUrl => {
+        try { return new URL(rawUrl).hostname.replace(/^www\\./, "").toLowerCase(); }
+        catch (_) { return ""; }
+      }).join(" ");
+      const hay = candidates + " " + hostText;
       for (const src of sourcesList) {
         if (!src.active) continue;
-        const cleanDomain = src.domain.replace(/^www\./, "").toLowerCase();
-        const shortName = src.name.toLowerCase().replace(/^the\s+/, "");
-        if (hay.includes(cleanDomain) || hay.includes(shortName)) {
-          return src;
-        }
+        const cleanDomain = src.domain.replace(/^www\\./, "").toLowerCase();
+        const shortName = src.name.toLowerCase().replace(/^the\\s+/, "");
+        if (hay.includes(cleanDomain) || candidates.includes(shortName)) return src;
       }
       return null;
     }
@@ -868,7 +883,8 @@ button.emerald:hover { background:#fff; }
       for (const item of rawItems) {
         const cleanHeadline = item.title.trim();
         const searchableText = cleanHeadline.toLowerCase();
-        if (!sectorSearchTerms.some(term => searchableText.includes(term))) continue;
+        const searchableCorpus = `${searchableText} ${String(item.description || "").replace(/<[^>]*>/g, " ").toLowerCase()}`;
+        if (!sectorSearchTerms.some(term => searchableCorpus.includes(term))) continue;
 
         const articleDate = new Date(item.pubDate);
         if (
@@ -882,7 +898,8 @@ button.emerald:hover { background:#fff; }
         const matchedSource = resolveTrustedSource(
           item.sourceTag || "",
           `${item.link} ${item.sourceUrl || ""}`,
-          item.title
+          item.title,
+          item.description || ""
         );
 
         if (!matchedSource) continue;
